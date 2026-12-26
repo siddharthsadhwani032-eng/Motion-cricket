@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOTION CRICKET 3D — Phone Bat Controller</title>
+  <link rel="stylesheet" href="css/phone.css" />
+</head>
+<body>
+  <div class="credit">MADE BY SIDDHARTH SADHWANI</div>
+  <div class="top-bar">
+    <div class="brand">🏏 MOTION CRICKET 3D</div>
+    <div id="scoreMini" class="pill pill-info">0/0 (0.0)</div>
+  </div>
+
+  <div class="pills">
+    <span id="connBadge" class="pill pill-warn">Disconnected</span>
+    <span id="sensorBadge" class="pill">Sensors Pending</span>
+  </div>
+
+  <div id="errorBox" class="error-box hidden"></div>
+
+  <!-- Room Pairing Card -->
+  <div id="pairingCard" class="card">
+    <h3 style="margin-bottom:6px;">Pair With Your TV</h3>
+    <p style="font-size:0.84rem;color:#94a3b8;">Scan the QR code on the TV screen or type the 6-character room code below:</p>
+    <input id="roomInput" type="text" maxlength="8" placeholder="ROOM ID" autocomplete="off" />
+    <button id="connectBtn" class="btn">Connect Bat Controller</button>
+  </div>
+
+  <!-- Active Motion Controller Card -->
+  <div id="controllerCard" class="hidden">
+    <div class="card">
+      <button id="permBtn" class="btn">Enable Motion Sensors (Gyro + Accel)</button>
+      <p style="font-size:0.74rem;color:#94a3b8;margin-top:6px;">Tip: Motion sensors require HTTPS on iOS & Android. If unavailable, use the Swipe Pad below.</p>
+      <button id="calibBtn" class="btn btn-secondary">Calibrate Neutral Stance</button>
+      <p id="calibStatus" style="font-size:0.8rem;color:#facc15;margin-top:8px;text-align:center;">Hold phone like a bat handle and tap Calibrate.</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#94a3b8;">
+        <span>360° LIVE BAT PREVIEW</span>
+        <span id="motionText">X:0 Y:0 Z:0</span>
+      </div>
+      <div class="bat-preview-wrap">
+        <div id="batPreview" class="bat-preview"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:#94a3b8;">
+        <span>SWING POWER</span>
+        <span id="powerVal">0%</span>
+      </div>
+      <div class="meter"><div id="powerFill" class="meter-fill"></div></div>
+
+      <div class="stats-row">
+        <div class="mini-box"><span>RECOGNIZED SHOT</span><strong id="shotText">—</strong></div>
+        <div class="mini-box"><span>TIMING / RESULT</span><strong id="timingText">—</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:0.8rem;font-weight:800;color:#38bdf8;margin-bottom:6px;">BATTING CONTROLS & SETTINGS</div>
+      <div class="toggle-row">
+        <button id="handRight" class="toggle-btn active">Right-Handed</button>
+        <button id="handLeft" class="toggle-btn">Left-Handed</button>
+      </div>
+      <label style="font-size:0.76rem;color:#94a3b8;display:flex;justify-content:space-between;margin-top:8px;">
+        <span>Swing Sensitivity</span>
+      </label>
+      <input id="sensSlider" type="range" min="0.5" max="1.8" step="0.1" value="1.0" style="width:100%;margin-top:4px;" />
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;margin-top:10px;">
+        <input id="vibeToggle" type="checkbox" checked /> Haptic Vibration Feedback
+      </label>
+    </div>
+
+    <div class="card">
+      <div style="font-size:0.8rem;font-weight:800;color:#38bdf8;">TOUCHSCREEN FALLBACK PAD</div>
+      <div id="touchPad" class="touch-pad">
+        <strong>Swipe Up / Left / Right to Bat</strong>
+        <span style="font-size:0.74rem;margin-top:4px;">Works even without gyroscope permissions</span>
+      </div>
+      <div class="quick-shots">
+        <button data-quick-shot="defend">Defend</button>
+        <button data-quick-shot="drive">Drive</button>
+        <button data-quick-shot="loft">Loft Six</button>
+        <button data-quick-shot="pull">Pull</button>
+        <button data-quick-shot="cut">Cut</button>
+        <button data-quick-shot="sweep">Sweep</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/phone-controller.js"></script>
+</body>
+</html>

@@ -1,1 +1,257 @@
-<!-- placeholder -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOTION CRICKET 3D — Made by Siddharth Sadhwani</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Full-Viewport 3D WebGL Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Permanent Top-Right Creator Branding -->
+  <div class="creator-badge">MADE BY SIDDHARTH SADHWANI</div>
+
+  <!-- Main Menu Overlay -->
+  <div id="mainMenu" class="main-menu">
+    <div class="brand-lockup">
+      <div class="brand-kicker">FIRST-PERSON MOTION EXPERIENCE</div>
+      <h1 class="brand-title">MOTION<br /><span>CRICKET 3D</span></h1>
+      <p class="brand-sub">Step into the crease with real-time 360° smartphone motion batting, realistic ball physics, AI bowling variations, dynamic crowds, and cinematic replays.</p>
+      <div id="phoneStatusPill" class="status-pill">Waiting for Phone…</div>
+    </div>
+
+    <div class="menu-grid">
+      <button id="btnPlay" class="btn btn-primary">▶ PLAY MATCH</button>
+      <button id="btnPractice" class="btn">🏏 PRACTICE MODE</button>
+      <button id="btnChallenge" class="btn">🔥 CHALLENGE MODE</button>
+      <button id="btnController" class="btn">📱 PAIR PHONE (QR)</button>
+      <button id="btnSettings" class="btn">⚙️ SETTINGS</button>
+      <button id="btnHowTo" class="btn">📖 HOW TO PLAY</button>
+      <button id="btnAbout" class="btn">ℹ️ ABOUT</button>
+    </div>
+    <p class="kbd-hint">TV Keyboard Fallback: Space / ↑ Straight Drive • W Lofted • ← / → Leg / Off Drive • ↓ Defend • Q Pull • E Cut</p>
+  </div>
+
+  <!-- Match Intro Banner -->
+  <div id="matchIntro" class="intro-banner hidden">
+    <h1 id="introModeTitle">5-OVER PROFESSIONAL MATCH</h1>
+    <p id="introDetails">SIDDHARTH XI • NIGHT STADIUM • A. SHARMA OPENING BOWLING</p>
+  </div>
+
+  <!-- Active Gameplay HUD -->
+  <div id="hudLayer" class="hud-layer hidden">
+    <div class="delivery-card">
+      <div id="bowlerNameHud" class="dc-name">A. SHARMA</div>
+      <div id="bowlerStyleHud" class="dc-style">Right-Arm Express Fast</div>
+      <div class="dc-metrics">
+        <span id="ballSpeedHud" class="dc-speed">-- km/h</span>
+        <span id="deliveryResultHud" class="dc-res">READY</span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btnRecalib" class="btn btn-mini">↻ Recalibrate</button>
+      <button id="btnPause" class="btn btn-mini">⏸ Pause</button>
+    </div>
+
+    <div id="replayBadge" class="replay-badge hidden">
+      <span id="replayLabel">CINEMATIC REPLAY</span>
+    </div>
+
+    <div id="shotFeedback" class="shot-feedback">
+      <div id="fbTiming" class="fb-timing">PERFECT!</div>
+      <div id="fbShot" class="fb-shot">Cover Drive • 128 km/h</div>
+    </div>
+
+    <!-- IPL-Style Broadcast Scoreboard -->
+    <div class="scoreboard">
+      <div>
+        <div id="sbTeam" class="sb-team">SIDDHARTH XI</div>
+        <div class="sb-score-line">
+          <span id="sbScore" class="sb-score">0/0</span>
+          <span id="sbOvers" class="sb-overs">0.0 OVERS</span>
+        </div>
+      </div>
+
+      <div class="sb-stats">
+        <div>RUN RATE<strong id="sbRR">0.00</strong></div>
+        <div id="sbReqWrap" class="hidden">REQ RR<strong id="sbRRR">0.00</strong></div>
+      </div>
+
+      <div class="sb-stats">
+        <div>4s / 6s<strong id="sb4s6s">0 / 0</strong></div>
+        <div>STRIKE RATE<strong id="sbSR">0.0</strong></div>
+      </div>
+
+      <div>
+        <div class="sb-last-label">LAST BALLS</div>
+        <div id="sbLastBalls" class="sb-balls"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Pairing Modal -->
+  <div id="qrModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>📱 Connect Smartphone Bat</h2>
+      <p>Scan the QR code below with your phone camera or open the pairing URL on the same network (or Render HTTPS URL) to use your phone as a 360° motion-controlled bat.</p>
+      <div class="qr-box">
+        <img id="qrImage" alt="QR Code for Phone Controller" />
+      </div>
+      <div id="roomCodeText" class="room-code">------</div>
+      <div id="qrStatusBadge" class="qr-status">SCAN TO PAIR SMARTPHONE</div>
+      <p id="pairingUrlText" style="text-align:center;font-size:0.74rem;word-break:break-all;margin-top:8px;color:#94a3b8;"></p>
+      <div class="modal-actions">
+        <button class="btn" data-close-modal>Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>⚙️ Game & Broadcast Settings</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="optOvers">Match Overs (Custom 1–50)</label>
+          <input id="optOvers" type="number" min="1" max="50" value="5" />
+        </div>
+        <div class="field">
+          <label for="optHand">Batting Hand</label>
+          <select id="optHand">
+            <option value="right">Right-Handed</option>
+            <option value="left">Left-Handed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="optGraphics">Graphics Quality</label>
+          <select id="optGraphics">
+            <option value="low">Low (Performance)</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="ultra">Ultra (4K Ready)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="optTime">Stadium Lighting</label>
+          <select id="optTime">
+            <option value="night">Night (Floodlights)</option>
+            <option value="evening">Evening (Sunset)</option>
+            <option value="day">Day (Sunny)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="optField">Field Placement</label>
+          <select id="optField">
+            <option value="balanced">Balanced</option>
+            <option value="attacking">Attacking (Close Catchers)</option>
+            <option value="defensive">Defensive (Boundary Riders)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="optSens">Motion Sensitivity</label>
+          <input id="optSens" type="range" min="0.5" max="1.8" step="0.1" value="1.0" />
+        </div>
+        <div class="field">
+          <label for="optCrowdVol">Crowd Volume</label>
+          <input id="optCrowdVol" type="range" min="0" max="1" step="0.05" value="0.65" />
+        </div>
+        <div class="field">
+          <label for="optSfxVol">Sound Effects Volume</label>
+          <input id="optSfxVol" type="range" min="0" max="1" step="0.05" value="0.85" />
+        </div>
+        <div class="field">
+          <label for="optAnnVol">Announcements Volume</label>
+          <input id="optAnnVol" type="range" min="0" max="1" step="0.05" value="0.75" />
+        </div>
+        <div class="field" style="display:flex;align-items:center;gap:8px;padding-top:20px;">
+          <input id="optShake" type="checkbox" checked />
+          <label for="optShake" style="margin:0;">Impact Camera Shake</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-close-modal>Cancel</button>
+        <button id="btnSaveSettings" class="btn btn-primary" style="grid-column:auto;padding:12px 22px;">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How To Play Modal -->
+  <div id="howToModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>📖 How to Play Motion Cricket 3D</h2>
+      <ul>
+        <li>Click <strong>PAIR PHONE (QR)</strong> and scan the QR code with your smartphone.</li>
+        <li>On your phone, tap <strong>Enable Motion Sensors</strong> and complete the quick 2-swing calibration.</li>
+        <li>Hold your phone like a real cricket bat handle — your bat rotates 360° live in first-person view.</li>
+        <li>Swing forward for drives, upward for lofted sixes, horizontally for pulls/cuts/sweeps, or tap gently to defend.</li>
+        <li>If motion sensors are blocked or unavailable, use the touchscreen swipe pad on your phone or TV keyboard controls.</li>
+        <li>Running between the wickets is 100% automatic — you focus purely on batting!</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn" data-close-modal>Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="aboutModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>ℹ️ About Motion Cricket 3D</h2>
+      <p>Created by <strong>Siddharth Sadhwani</strong> as a full-stack, browser-based first-person 3D cricket batting simulation powered by Three.js, Node.js, Express, Socket.IO, Web Audio API, and smartphone DeviceMotion/DeviceOrientation APIs.</p>
+      <p style="margin-top:10px;color:#94a3b8;">Features 24 fast & spin bowling variations, 27 batting shots, 11 AI fielders, instanced crowd reactions, slow-motion cinematic replays, and a server-authoritative cricket scoring engine.</p>
+      <div class="modal-actions">
+        <button class="btn" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pauseModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>⏸ Match Paused</h2>
+      <div class="modal-actions" style="justify-content:center;">
+        <button id="btnResume" class="btn btn-primary" style="grid-column:auto;">▶ Resume</button>
+        <button id="btnRestart" class="btn">↻ Restart Match</button>
+        <button id="btnMainMenu" class="btn">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Results Modal -->
+  <div id="resultsModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>🏆 Match Summary</h2>
+      <p id="resText" style="font-weight:800;color:#facc15;font-size:1.05rem;">INNINGS COMPLETE</p>
+      <div class="results-grid">
+        <div class="res-tile"><span>FINAL SCORE</span><strong id="resScore">0/0</strong></div>
+        <div class="res-tile"><span>OVERS</span><strong id="resOvers">0.0</strong></div>
+        <div class="res-tile"><span>FOURS</span><strong id="resFours">0</strong></div>
+        <div class="res-tile"><span>SIXES</span><strong id="resSixes">0</strong></div>
+        <div class="res-tile"><span>STRIKE RATE</span><strong id="resSR">0.0</strong></div>
+        <div class="res-tile"><span>BEST SHOT</span><strong id="resBestShot">—</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btnResMenu" class="btn">🏠 Main Menu</button>
+        <button id="btnPlayAgain" class="btn btn-primary" style="grid-column:auto;">↻ Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dependencies: Socket.IO served automatically by Node server; Three.js r160 -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+
+  <!-- Game Modules -->
+  <script src="js/constants.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/stadium.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="game.js"></script>
+  <script src="tv.js"></script>
+</body>
+</html>
